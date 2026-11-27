@@ -1,132 +1,166 @@
-# CN核心期刊写作skill / CN Core Journal Writing Skill (`cn-core-journal-writing-skill`)
+# CN核心期刊写作skill · CN Core Journal Writing Skill
 
-中文核心期刊论文写作工作流 Skill。覆盖从选题调研到排版出 Word 的完整链路，所有手法经对抗式评审逐条验证。
+> **中文简介**：面向中文核心期刊论文、学位论文与毕业设计的 AI 写作工作流 Skill。把「学你的文风 → 查知网文献 → 定大纲 → 写正文 → 审逻辑 → 降重去 AI 味 → 自动排成 Word」拆成 8 个清晰步骤，按需拿来就能用。
+>
+> **English Summary**: An end-to-end AI Agent Skill for writing, reviewing, de-AI rewriting, and Word-formatting Chinese core-journal papers and theses (with optional local CNKI retrieval). Works out of the box on macOS and Windows.
 
-## 这套 Skill 做什么
+![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-blue)
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB)
+![Node](https://img.shields.io/badge/Node.js-22%2B%20(CNKI%20Optional)-339933)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-围绕一个选题，完成以下全部工作：
-
-1. **按需检索知网文献**（通过共享配件翻页、去重、元数据提取）
-2. **文献分析与梳理**（单篇精读 / 多篇对比 / 综述梳理）
-3. **风格学习与大纲生成**（按综述/实验/设计/理论型区分骨架）
-4. **章节起草与摘要结论**（禁词清单 + 替代手法 + 节奏手法）
-5. **全文审查与降重去 AI 味**（三层审查 + 改写策略）
-6. **排版输出 Word**（A4、三线表、图注表注、悬挂缩进、引用角标上标）
+![CN核心期刊写作skill 流程图](assets/workflow-overview.png)
 
 ---
 
-## 使用流程
+## 一、用大白话说，这玩意儿是干嘛的？
 
+很多人让 AI 写中文论文，最头疼三件事：
+1. **AI 味太重**：满篇「综上所述」「显著提升」「值得注意的是」，导师一眼看穿，AIGC 检测直接爆红；
+2. **逻辑散、瞎编数**：写到后面忘了前面提过什么问题，还顺手编造不存在的数据和文献；
+3. **Word 排版折磨人**：手动调宋体/黑体、三线表、引用角标 `[1-3]` 上标、参考文献悬挂缩进，改一次掉一层皮。
+
+**这套 Skill 就是帮你把这三件事一次解决的「论文施工手册 + 自动化脚本包」**：
+- 先喂给 AI 2～3 段你自己以前写的文字，让它**先学你的说话习惯**再动笔；
+- 内置 **AI 套话禁词清单** 与 **降重/降 AIGC 改写手法**；
+- 写完的 Markdown 论文，跑一行 Python 脚本，**直接变成符合中文期刊规范的 `.docx` Word 文件**（A4 纸、三线表、页码、引用上标、参考文献悬挂缩进全自动搞定）；
+- 没文献时，还能按需调用内置的**本地知网检索配件**帮你查题录。
+
+> 💡 **不用从头走到尾！** 你完全可以只用其中一步——比如论文已经写好了，只想让它帮你**全文挑刺**、**降重去 AI 味**，或者**一键排版出 Word**，直接调用对应模块就行。
+
+---
+
+## 二、它适合谁？
+
+| 适合用 👍 | 不适合 / 需注意 ⚠️ |
+|---|---|
+| 准备投中文核心期刊 / 写毕业论文 / 写课程长论文的研究生、本科生 | 想一键输入标题就凭空「编出」整篇带假数据的论文（本 Skill 严禁编造数据与文献） |
+| 已经写了初稿，想系统**查逻辑漏洞、去 AI 味、排 Word 格式** | 需要几百篇文献做统计编码 + 画图（请用姐妹仓库 [CN综述写作skill](https://github.com/madsongzi121/cn-review-writing-skill)） |
+| 使用 Claude Code / Codex / Antigravity / DeepSeek / ChatGPT / Gemini 的人 | — |
+
+---
+
+## 三、完整工作流长什么样？
+
+```mermaid
+flowchart LR
+    A["00 风格学习<br/>学你的文风"] --> B["01 文献分析<br/>单篇/对比/综述"]
+    B --> C["02 大纲生成<br/>按论文类型搭骨架"]
+    C --> D["03 章节写作<br/>禁词+节奏控制"]
+    D --> E["04 摘要与结论<br/>四要素核验"]
+    E --> F["05 全文审查<br/>三层挑刺"]
+    F --> G["06 降重改写<br/>降查重+降AIGC"]
+    G --> H["07 排版输出<br/>一键生成Word"]
 ```
-用户给选题
-    ↓
-[00] 风格学习      用户提供 2-3 段自己写过的文字，AI 提取风格特征
-    ↓
-[01] 文献分析      用户提供该领域论文，AI 按三种模式分析
-    ↓              （A 单篇精读 / B 多篇对比 / C 综述梳理）
-[02] 大纲生成      AI 先问"什么类型的论文"，按类型生成对应大纲
-    ↓              （综述型/实验型/设计型/理论型）
-[03] 章节写作      按大纲逐章起草，执行禁词清单 + 替代手法 + 节奏手法
-    ↓
-[04] 摘要与结论    检查摘要四要素（目的/方法/结果/结论）与结论三部分
-    ↓
-[05] 全文审查      三层审查：叙事主线 + 分维度审查 + 综合自查清单
-    ↓
-[06] 降重改写      降查重率 + 降 AIGC 检测率（知网实测 48.9%→11.3%）
-    ↓
-[07] 排版输出      format_docx.py 转成目标期刊格式的 Word
-    ↓
-完成：.md 源文件 + .docx 成品
-```
 
-一句话：**告诉选题 → 学风格 → 分析文献 → 定大纲 → 写正文 → 写摘要结论 → 全文审查 → 降重去AI → 排版出Word**
+| 编号 | 模块 | 大白话说明 |
+|---|---|---|
+| `00` | [风格学习](skills/00-风格学习.md) | 贴 2～3 段自己写的文字，让 AI 模仿你的语气，告别机器味 |
+| `01` | [文献分析](skills/01-文献分析.md) | 帮你精读单篇、对比多篇或梳理综述；缺文献时可调用内置知网检索 |
+| `02` | [大纲生成](skills/02-大纲生成.md) | 按综述型 / 实验型 / 设计型 / 理论型生成对应章节骨架和字数分配 |
+| `03` | [章节写作](skills/03-章节写作.md) | 逐章起草，强制执行禁词表与长短句节奏，不编造事实 |
+| `04` | [摘要与结论](skills/04-摘要与结论.md) | 对照「目的/方法/结果/结论」四要素写好摘要，结论不与摘要重复 |
+| `05` | [全文审查](skills/05-全文审查.md) | 不说空话表扬，逐段挑出主线断裂、论证薄弱和 10 类常见硬伤 |
+| `06` | [降重改写](skills/06-降重改写.md) | 8 条预防规则 + 6 条改写策略，同时压低查重率和 AIGC 检测率 |
+| `07` | [排版输出](skills/07-排版输出.md) | 用 `scripts/format_docx.py` 把 `.md` 一键转成规范 Word 文档 |
 
 ---
 
-## 子模块清单
+## 四、3 分钟快速上手（Mac / Windows 通用）
 
-| 编号 | 模块 | 用途 |
-|------|------|------|
-| 00 | 风格学习 | 分析用户写作样本，提取风格特征，让 AI 产出更像用户自己写的 |
-| 01 | 文献分析 | 三种模式分析论文：A 单篇精读 / B 多篇对比 / C 综述梳理 |
-| 02 | 大纲生成 | 先问论文类型（综述/实验/设计/理论），按类型生成大纲骨架 + 预估字数 |
-| 03 | 章节写作 | 按大纲逐章起草，执行禁词清单 + 替代手法 + 节奏手法 |
-| 04 | 摘要与结论 | 摘要四要素（目的/方法/结果/结论）+ 结论三部分（总结/贡献/局限） |
-| 05 | 全文审查 | 三层审查：叙事主线 + 分维度审查 + 综合自查清单（10 类硬伤） |
-| 06 | 降重改写 | 降查重率 + 降 AIGC 检测率，8 条预防规则 + 6 条重写策略 |
-| 07 | 排版输出 | format_docx.py 把 Markdown 转成目标期刊格式的 Word |
+### 方式 A：放到 AI 工具的 Skill 目录（推荐）
 
-## 配套脚本
-
-| 脚本 | 用途 |
-|------|------|
-| `scripts/format_docx.py` | Markdown → Word 排版器（A4/页码/标题层级/三线表/悬挂缩进/引用角标上标/图注表注） |
-| `scripts/check_env.py` | 运行环境依赖检测（跨 macOS / Windows / Linux，部署到新电脑时先跑一次） |
-| `scripts/cnki.cjs` | 共享知网检索/下载配件入口（相对路径指向 `../.agents/skills/cnki-download-local`） |
-| `scripts/cnki-handoff.cjs` | 知网题录与证据交接导出入口 |
-
----
-
-## 安装
-
-### 有 skill 系统的 AI（Claude Code / Codex / DeepSeek Harness）
-
-把本目录（或 SKILL.md）放进对应 AI 的 skill 目录：
-
+克隆仓库后，放到你所用工具的 skills 目录即可自动识别：
 - **Claude Code**：`~/.claude/skills/cn-core-journal-writing-skill/`
 - **Codex**：`~/.codex/skills/cn-core-journal-writing-skill/`
 - **DeepSeek Harness**：`~/.dsh/skills/cn-core-journal-writing-skill/`
 
-### 没有 skill 系统的 AI
+> 没有 Skill 系统的网页版 AI（ChatGPT / Gemini / Kimi 等）也能用：直接把 [SKILL.md](SKILL.md) 和对应阶段文件的内容粘进对话框即可。
 
-打开 `SKILL.md`，把里面的工作流程和子模块清单整段粘贴给 AI，再附上你的选题。
+### 方式 B：直接对 AI 这样说（复制即用）
+
+- **从头写论文**：「用 `cn-core-journal-writing-skill`，先学一下我发给你的这三段写作风格，然后帮我查一下【你的选题】的中文文献，再给大纲。」
+- **只审稿/改稿**：「用 `05-全文审查` 帮我审这篇初稿，重点查叙事主线和论证漏洞，不要客套。」
+- **只降重去 AI 味**：「用 `06-降重改写` 处理下面这三段正文，保留专业术语和原意，去掉 AI 套话。」
+- **只排 Word**：「运行 `scripts/format_docx.py` 把我的 `论文.md` 排成规范 Word 文档。」
+
+### 常用本地脚本命令
+
+**1）检查本机环境（装完先跑一次）**
+```bash
+# macOS / Linux
+python3 scripts/check_env.py
+
+# Windows (PowerShell / CMD)
+python scripts/check_env.py
+```
+
+**2）安装排版必需依赖**
+```bash
+# macOS / Linux
+pip3 install python-docx
+
+# Windows
+python -m pip install python-docx
+```
+
+**3）把 Markdown 一键排成规范 Word**
+```bash
+# macOS / Linux
+python3 scripts/format_docx.py 论文.md 输出成品.docx
+
+# Windows
+python scripts/format_docx.py 论文.md 输出成品.docx
+```
+
+**4）（可选）用内置知网配件查题录**（需本机 Chrome + Node.js 22+）
+```bash
+node cnki.cjs doctor
+node cnki.cjs search --topic "你的研究主题" --out "work/search"
+```
+> 详细知网检索与交接说明见 [shared/cnki-workflow.md](shared/cnki-workflow.md)。已有文献时可完全跳过这一步。
 
 ---
 
-## 部署到新电脑
+## 五、自动 Word 排版包含哪些规范？
 
-1. 把整个 `cn-core-journal-writing-skill/` 目录（建议连同整个 `Academic-Skills/` 整合包）复制到目标电脑
-2. 运行依赖检测：
-   ```bash
-   python3 scripts/check_env.py
-   ```
-3. 按提示安装缺失的依赖
-4. 如果需要知网下载功能，使用本整合包的共享知网配件（见 shared/cnki-workflow.md）
-
-### 依赖清单
-
-| 依赖 | 最低版本 | 用途 | 必需 |
-|------|---------|------|------|
-| Node.js | ≥ 22 | 共享知网检索/下载配件 | 仅在线检索与下载需要 |
-| Python 3 | ≥ 3.10 | 排版/排序/审核脚本 | ✅ |
-| python-docx | ≥ 1.0 | Word 排版输出 | 仅排版功能需要 |
-| pypdf | ≥ 3.0 | PDF 文本抽取（文献分析） | 仅精读功能需要 |
-| PyMuPDF (fitz) | ≥ 1.24 | PDF 文本抽取（备选引擎） | 可选 |
-| Google Chrome | 最新版 | 知网自动化下载 | 仅下载功能需要 |
-| 知网共享配件 | 随整合包 | .agents/skills/cnki-download-local | 按需调用 |
-
----
-
-## 排版规范（当前：包装工程格式）
-
-| 项 | 值 |
+| 排版项 | 默认规范（可在 `format_docx.py` 顶部自由修改） |
 |---|---|
-| 纸张 | A4 21.0×29.7cm |
-| 页边距 | 上下 2.54cm、左右 3.0–3.17cm |
-| 页码 | 页脚 PAGE 域，Times New Roman 五号 |
-| 中文标题 | 黑体三号 16pt 加粗居中 |
-| 副标题 | 宋体四号 14pt 居中 |
-| 一级标题 | 黑体四号 14pt 加粗 |
-| 二级标题 | 黑体小四 12pt 加粗 |
-| 三级标题 | 宋体五号 10.5pt 加粗 |
-| 正文 | 宋体五号 10.5pt，首行缩进 2 字符，1.5 倍行距 |
-| 西文/数字 | Times New Roman |
-| 参考文献 | [n] 悬挂缩进 2 字符，宋体小五 9pt，GB/T 7714 |
-| 表格 | 三线表（顶线 1.5pt/栏目线 0.75pt/底线 1.5pt），表题加粗居中在表上方 |
-
-改别的期刊格式，改 `format_docx.py` 顶部的排版参数即可。
+| 纸张与边距 | A4（21.0×29.7cm），上下 2.54cm、左右 3.0cm |
+| 页码 | 页脚居中 `— 1 —`（Word 自动 `PAGE` 域，非手打数字） |
+| 标题层级 | 主标题黑体三号 16pt；一级黑体四号 14pt；二级黑体小四 12pt；三级宋体五号 10.5pt（均带大纲级别，可自动生成目录） |
+| 正文 | 宋体五号 10.5pt + 西文/数字 Times New Roman，首行缩进 2 字符，1.5 倍行距，支持 `**加粗**` |
+| 引用角标 | `[1]`、`[1,3]`、`[2-4]` 自动转为右上标 |
+| 表格 | 真实 Word 三线表（顶线/底线 1.5pt，表头栏目线 0.75pt，无竖线） |
+| 参考文献 | GB/T 7714 顺序编码，宋体小五 9pt，悬挂缩进 2 字符 |
 
 ---
+
+## 六、目录结构
+
+```text
+cn-core-journal-writing-skill/
+├── SKILL.md                  # AI 技能总入口
+├── README.md                 # 本说明文档
+├── cnki.cjs                  # 知网本地检索快捷入口
+├── skills/                   # 00~07 分阶段写作/审查/降重/排版指南
+├── scripts/
+│   ├── check_env.py          # 跨平台环境自检（Mac/Windows）
+│   ├── format_docx.py        # Markdown → 规范 Word 排版脚本
+│   ├── cnki.cjs              # 知网检索入口
+│   └── cnki-handoff.cjs      # 知网题录证据交接脚本
+├── shared/cnki-workflow.md   # 知网检索与交接规范
+├── docs/                     # 使用说明书 / FAQ / 更新日志
+└── .agents/skills/cnki-download-local/  # 内置共享知网配件
+```
+
+---
+
+## 七、系列仓库
+
+- **CN核心期刊写作skill**（本仓库）：单篇核心期刊 / 学位论文写作、审查、降重、Word 排版
+- **[CN综述写作skill](https://github.com/madsongzi121/cn-review-writing-skill)**：大批量文献全景统计、自动制图、多智能体长篇综述与审核闭环
+- **[毕设开题研究skill](https://github.com/madsongzi121/thesis-proposal-research-skill)**：12 模块毕设开题、文献计量防伪、学术史谱系与 Word 保护性批注修订
 
 ## License
 
